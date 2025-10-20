@@ -67,13 +67,6 @@ class GPUStat(object):
         return self.entry['uuid']
 
     @property
-    def name(self):
-        """
-        Returns the name of GPU card (e.g. Geforce Titan X)
-        """
-        return self.entry['name']
-
-    @property
     def memory_total(self):
         """
         Returns the total memory (in MB) as an integer.
@@ -137,85 +130,6 @@ class GPUStat(object):
         Get the list of running processes on the GPU.
         """
         return list(self.entry['processes'])
-
-
-    def print_to(self, fp,
-                 with_colors=True,    # deprecated arg
-                 show_cmd=False,
-                 show_user=False,
-                 show_pid=False,
-                 show_power=False,
-                 gpuname_width=16,
-                 term=Terminal(),
-                 ):
-        # color settings
-        colors = {}
-        def _conditional(cond_fn, true_value, false_value,
-                         error_value=term.bold_black):
-            try:
-                if cond_fn(): return true_value
-                else: return false_value
-            except:
-                return error_value
-
-        colors['C0'] = term.normal
-        colors['C1'] = term.cyan
-        colors['CName'] = term.blue
-        colors['CTemp'] = _conditional(lambda: int(self.entry['temperature.gpu']) < 50,
-                                       term.red, term.bold_red)
-        colors['CMemU'] = term.bold_yellow
-        colors['CMemT'] = term.yellow
-        colors['CMemP'] = term.yellow
-        colors['CUser'] = term.bold_black   # gray
-        colors['CUtil'] = _conditional(lambda: int(self.entry['utilization.gpu']) < 30,
-                                       term.green, term.bold_green)
-        colors['CPowU'] = term.bold_red
-        colors['CPowL'] = term.red
-
-        if not with_colors:
-            for k in list(colors.keys()):
-                colors[k] = ''
-
-        def _repr(v, none_value='??'):
-            if v is None: return none_value
-            else: return str(v)
-
-        # build one-line display information
-        # we want power use optional, but if deserves being grouped with temperature and utilization
-        reps = "%(C1)s[{entry[index]}]%(C0)s %(CName)s{entry[name]:{gpuname_width}}%(C0)s |" \
-               "%(CTemp)s{entry[temperature.gpu]:>3}'C%(C0)s, %(CUtil)s{entry[utilization.gpu]:>3} %%%(C0)s"
-               
-        if show_power:
-            reps += ",  %(CPowU)s{entry[power.draw]:>3}%(C0)s / %(CPowL)s{entry[enforced.power.limit]:>3}%(C0)s W" 
-        reps += " | %(C1)s%(CMemU)s{entry[memory.used]:>5}%(C0)s / %(CMemT)s{entry[memory.total]:>5}%(C0)s MB"
-        reps = (reps) % colors
-        reps = reps.format(entry={k: _repr(v) for (k, v) in self.entry.items()},
-                           gpuname_width=gpuname_width)
-        reps += " |"
-
-        def process_repr(p):
-            r = ''
-            if not show_cmd or show_user:
-                r += "{CUser}{}{C0}".format(_repr(p['username'], '--'), **colors)
-            if show_cmd:
-                if r: r += ':'
-                r += "{C1}{}{C0}".format(_repr(p.get('command', p['pid']), '--'), **colors)
-
-            if show_pid:
-                r += ("/%s" % _repr(p['pid'], '--'))
-            r += '({CMemP}{}M{C0})'.format(_repr(p['gpu_memory_usage'], '?'), **colors)
-            return r
-
-        if self.entry['processes'] is not None:
-            for p in self.entry['processes']:
-                reps += ' ' + process_repr(p)
-        else:
-            # None (not available)
-            reps += ' (Not Supported)'
-
-
-        fp.write(reps)
-        return fp
 
     def jsonify(self):
         o = dict(self.entry)
