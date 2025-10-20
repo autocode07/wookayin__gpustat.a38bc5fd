@@ -432,14 +432,6 @@ def print_gpustat(json=False, debug=False, **args):
     '''
     Display the GPU query results into standard output.
     '''
-    try:
-        gpu_stats = GPUStatCollection.new_query()
-    except Exception:
-        sys.stderr.write('Error on querying NVIDIA devices. Use --debug flag for details\n')
-        if debug:
-            import traceback
-            traceback.print_exc(file=sys.stderr)
-        sys.exit(1)
 
     if json:
         gpu_stats.print_json(sys.stdout)
