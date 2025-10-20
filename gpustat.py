@@ -226,12 +226,44 @@ class GPUStat(object):
 
 class GPUStatCollection(object):
 
+    def __iter__(self):
+        return iter(self.gpus)
+
     def __init__(self, gpu_list):
         self.gpus = gpu_list
 
         # attach additional system information
         self.hostname = platform.node()
         self.query_time = datetime.now()
+
+    def jsonify(self):
+        return {
+            'hostname' : self.hostname,
+            'query_time' : self.query_time,
+            "gpus" : [g.jsonify() for g in self]
+        }
+
+    def __getitem__(self, index):
+        return self.gpus[index]
+
+    def __repr__(self):
+        s = 'GPUStatCollection(host=%s, [\n' % self.hostname
+        s += '\n'.join('  ' + str(g) for g in self.gpus)
+        s += '\n])'
+        return s
+
+    def print_json(self, fp=sys.stdout):
+        def date_handler(obj):
+            if hasattr(obj, 'isoformat'):
+                return obj.isoformat()
+            else:
+                raise TypeError(type(obj))
+
+        o = self.jsonify()
+        json.dump(o, fp, indent=4, separators=(',', ': '),
+                  default=date_handler)
+        fp.write('\n')
+        fp.flush()
 
     @staticmethod
     def new_query():
@@ -344,18 +376,6 @@ class GPUStatCollection(object):
     def __len__(self):
         return len(self.gpus)
 
-    def __iter__(self):
-        return iter(self.gpus)
-
-    def __getitem__(self, index):
-        return self.gpus[index]
-
-    def __repr__(self):
-        s = 'GPUStatCollection(host=%s, [\n' % self.hostname
-        s += '\n'.join('  ' + str(g) for g in self.gpus)
-        s += '\n])'
-        return s
-
     # --- Printing Functions ---
 
     def print_formatted(self, fp=sys.stdout, force_color=False, no_color=False,
@@ -397,26 +417,6 @@ class GPUStatCollection(object):
                        term=t_color)
             fp.write('\n')
 
-        fp.flush()
-
-    def jsonify(self):
-        return {
-            'hostname' : self.hostname,
-            'query_time' : self.query_time,
-            "gpus" : [g.jsonify() for g in self]
-        }
-
-    def print_json(self, fp=sys.stdout):
-        def date_handler(obj):
-            if hasattr(obj, 'isoformat'):
-                return obj.isoformat()
-            else:
-                raise TypeError(type(obj))
-
-        o = self.jsonify()
-        json.dump(o, fp, indent=4, separators=(',', ': '),
-                  default=date_handler)
-        fp.write('\n')
         fp.flush()
 
 
