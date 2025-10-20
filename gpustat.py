@@ -350,12 +350,6 @@ class GPUStatCollection(object):
     def __getitem__(self, index):
         return self.gpus[index]
 
-    def __repr__(self):
-        s = 'GPUStatCollection(host=%s, [\n' % self.hostname
-        s += '\n'.join('  ' + str(g) for g in self.gpus)
-        s += '\n])'
-        return s
-
     # --- Printing Functions ---
 
     def print_formatted(self, fp=sys.stdout, force_color=False, no_color=False,
