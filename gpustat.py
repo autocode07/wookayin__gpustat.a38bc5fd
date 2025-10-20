@@ -136,6 +136,9 @@ class GPUStat(object):
         """
         Get the list of running processes on the GPU.
         """
+        """TODO: Implement this function"""
+        if self.entry['processes'] is None:
+            return []
         return list(self.entry['processes'])
 
 
