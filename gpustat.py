@@ -218,10 +218,8 @@ class GPUStat(object):
         return fp
 
     def jsonify(self):
-        o = dict(self.entry)
-        o['processes'] = [{k: v for (k, v) in p.items() if k != 'gpu_uuid'}
-                          for p in self.entry['processes']]
-        return o
+        """TODO: Implement this function"""
+        pass
 
 
 class GPUStatCollection(object):
