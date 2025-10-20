@@ -32,14 +32,14 @@ NOT_SUPPORTED = 'Not Supported'
 class GPUStat(object):
 
     def __init__(self, entry):
-        if not isinstance(entry, dict):
-            raise TypeError('entry should be a dict, {} given'.format(type(entry)))
         self.entry = entry
 
         # Handle '[Not Supported] for old GPU cards (#6)
         for k in self.entry.keys():
             if isinstance(self.entry[k], six.string_types) and NOT_SUPPORTED in self.entry[k]:
                 self.entry[k] = None
+        if not isinstance(entry, dict):
+            raise TypeError('entry should be a dict, {} given'.format(type(entry)))
 
 
     def __repr__(self):
