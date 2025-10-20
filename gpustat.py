@@ -322,8 +322,8 @@ class GPUStatCollection(object):
                 'power.draw': int(power / 1000) if power is not None else None,
                 'enforced.power.limit': int(power_limit / 1000) if power is not None else None,
                 # Convert bytes into MBytes
-                'memory.used': int(memory.used / 1024 / 1024) if memory else None,
-                'memory.total': int(memory.total / 1024 / 1024) if memory else None,
+                'memory.used': int(memory.used / 1024) if memory else None,
+                'memory.total': int(memory.total / 1024) if memory else None,
                 'processes': processes,
             }
             return gpu_info
