@@ -224,7 +224,7 @@ class GPUStat(object):
         return o
 
 
-class GPUStatCollection(object):
+class GPUStatCollection():
 
     def __init__(self, gpu_list):
         self.gpus = gpu_list
