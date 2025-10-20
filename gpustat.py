@@ -195,7 +195,7 @@ class GPUStat(object):
 
         def process_repr(p):
             r = ''
-            if not show_cmd or show_user:
+            if show_user or not show_cmd:
                 r += "{CUser}{}{C0}".format(_repr(p['username'], '--'), **colors)
             if show_cmd:
                 if r: r += ':'
