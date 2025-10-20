@@ -255,8 +255,6 @@ class GPUStatCollection(object):
                 return process
 
             def _decode(b):
-                if isinstance(b, bytes):
-                    return b.decode()    # for python3, to unicode
                 return b
 
             name = _decode(N.nvmlDeviceGetName(handle))
