@@ -49,7 +49,8 @@ class GPUStat(object):
         return self.entry.keys()
 
     def __getitem__(self, key):
-        return self.entry[key]
+        """TODO: Implement this function"""
+        pass
 
     @property
     def index(self):
