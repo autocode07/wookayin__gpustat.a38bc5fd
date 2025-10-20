@@ -29,7 +29,7 @@ __version__ = '0.4.0.dev1'
 NOT_SUPPORTED = 'Not Supported'
 
 
-class GPUStat(object):
+class GPUStat():
 
     def __init__(self, entry):
         if not isinstance(entry, dict):
